@@ -1,20 +1,31 @@
 import { createUserWithEmailAndPassword } from "firebase/auth";
-import React from "react";
+import React, { useState } from "react";
 import { auth } from "../Firebase/Firebase.init";
 
 const Register = () => {
+
+  const [error,setError]=useState('')
+  const [success,setSuccess]=useState(false)
+
   const handleRegister = (e) => {
     e.preventDefault();
     const email = e.target.email.value;
     const password = e.target.password.value;
     console.log("RegistrationBtn clicked", email, password);
 
+    setError('')
+    setSuccess(false)
+
     createUserWithEmailAndPassword(auth, email, password)
       .then((result) => {
         console.log('result holo ',result.user)
+        e.target.reset()
+        setSuccess(true)
       })
       .catch((error) => {
-        console.log(error);
+        console.log('Problem holo',error.message);
+        e.target.reset()
+        setError(error)
       });
   };
 
@@ -47,6 +58,12 @@ const Register = () => {
                 </div>
                 <button className="btn btn-neutral mt-4">Register</button>
               </fieldset>
+              {
+                success && <p className="text-green-500 font-bold">Account create Successfully</p>
+              }
+              {
+                error && <p className="text-red-500 font-bold">{error.message}</p>
+              }
             </form>
           </div>
         </div>
